@@ -31,3 +31,34 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Secrets & Local Configuration ###
+.env
+.env.*
+!.env.example
+application-local.properties
+application-local.yml
+application-local.yaml
+application-secrets.properties
+application-secrets.yml
+application-secrets.yaml
+src/main/resources/application-local.*
+!src/main/resources/application-local.properties.example
+src/main/resources/application-secrets.*
+*.pem
+*.key
+*.p12
+*.jks
+*.keystore
+credentials.json
+secrets.json
+
+### Runtime Uploads & Logs ###
+src/main/resources/static/uploads/
+*.log
+logs/
+
+### OS ###
+.DS_Store
+Thumbs.db
+
