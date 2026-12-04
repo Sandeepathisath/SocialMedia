@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home - ProConnect</title>
+    <link rel="stylesheet" th:href="@{/css/navbar&sidebar.css}">
+    <link rel="stylesheet" th:href="@{/css/homePage.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+<div th:replace="~{navbar&sidebar :: navbar}"></div>
+
+<div class="main-layout-container">
+    <div class="sidebar-column">
+        <div th:replace="~{navbar&sidebar :: left-sidebar}"></div>
+
+        <div class="navigation-card">
+            <a th:href="@{/home}" class="nav-item active">
+                <i class="fa-solid fa-rss"></i> Feed
+            </a>
+            <a th:href="@{/network}" class="nav-item">
+                <i class="fa-solid fa-users"></i> Connections
+            </a>
+        </div>
+    </div>
+
+    <main class="feed-column">
+
+        <div class="create-post-card">
+            <div class="create-post-top">
+                <img th:src="${user.profilePicPath != null ? user.profilePicPath : '/images/default-avatar.png'}" class="avatar-md" alt="Your Avatar">
+                <form th:action="@{/posts/create}" method="post" enctype="multipart/form-data" class="post-form">
+                    <textarea name="content" placeholder="Share an insight, question, or update..." required></textarea>
+                    
+                    <!-- Live Image Preview Container -->
+                    <div id="post-image-preview-container" style="display: none; margin-top: 12px; position: relative;">
+                        <img id="post-image-preview" src="#" alt="Preview" style="max-height: 250px; width: 100%; object-fit: cover; border-radius: 8px; border: 1px solid #e2e8f0;">
+                        <button type="button" class="remove-preview-btn" onclick="removePostImagePreview()" style="position: absolute; top: 10px; right: 10px; background: rgba(15, 23, 42, 0.7); border: none; border-radius: 50%; width: 28px; height: 28px; color: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 14px;">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </div>
+
+                    <div class="create-post-bottom">
+                        <div class="post-upload-options">
+                            <label for="postImageInput" class="upload-option-label" title="Add Image">
+                                <i class="fa-regular fa-image"></i>
+                                <span>Image</span>
+                            </label>
+                            <input type="file" name="postImage" id="postImageInput" accept="image/*" style="display: none;" onchange="previewPostImage(event)">
+                        </div>
+                        <button type="submit" class="submit-post-btn">Post</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div th:if="${posts.empty}" class="feed-post-card" style="text-align: center; padding: 40px;">
+            <p style="color: #666; font-size: 1.1em;">No post has been published</p>
+        </div>
+
+        <div th:each="post : ${posts}" class="feed-post-card">
+
+            <!-- Reshare tag -->
+            <div th:if="${post.originalPost != null}" class="reshare-header-tag" style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: #64748b; font-weight: 600; padding: 0 0 12px 0; border-bottom: 1px dashed #e2e8f0; margin-bottom: 12px;">
+                <i class="fa-solid fa-arrows-spin" style="color: #0066cc;"></i>
+                <span><span th:text="${post.authorName}"></span> reshared this</span>
+            </div>
+
+            <div class="post-header" style="position: relative; display: flex; align-items: center; width: 100%;">
+                <img th:src="${post.authorProfilePic != null ? post.authorProfilePic : '/images/default-avatar.png'}" class="avatar-md" alt="Author">
+                <div class="author-details" style="flex-grow: 1;">
+                    <a href="#" class="author-name" th:text="${post.authorName}">Author Name</a>
+                    <p class="author-headline" th:text="${post.authorHeadline}">User Headline</p>
+                    <p class="post-time">
+                        <i class="fa-regular fa-clock"></i> <span th:text="${post.createdAt}">Time Posted</span>
+                    </p>
+                </div>
+
+                <!-- 3 Dots Options Dropdown Menu (only if the logged-in user is the author) -->
+                <div th:if="${post.authorEmail == user.email}" class="post-menu-container">
+                    <button class="post-menu-btn" onclick="togglePostMenu(event)">
+                        <i class="fa-solid fa-ellipsis"></i>
+                    </button>
+                    <div class="post-menu-dropdown" style="display: none;">
+                        <form th:action="@{'/posts/' + ${post.id} + '/delete'}" method="post" onsubmit="return confirm('Are you sure you want to delete this post?');">
+                            <button type="submit" class="delete-post-option-btn">
+                                <i class="fa-regular fa-trash-can"></i> Delete Post
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="post-content">
+                <p th:text="${post.content}">Main textual information published inside the post block.</p>
+            </div>
+
+            <!-- If this is a reshared post, show the original post embedded card -->
+            <div th:if="${post.originalPost != null}" class="reshared-post-box" style="margin-top: 12px; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px; background-color: #f8fafc;">
+                <div class="post-header" style="display: flex; gap: 12px; align-items: center; margin-bottom: 8px;">
+                    <img th:src="${post.originalPost.authorProfilePic != null ? post.originalPost.authorProfilePic : '/images/default-avatar.png'}" class="avatar-sm" alt="Original Author">
+                    <div class="author-details" style="display: flex; flex-direction: column;">
+                        <span class="original-author-name" style="font-size: 14px; font-weight: 700; color: #0f172a;" th:text="${post.originalPost.authorName}">Original Author Name</span>
+                        <p class="post-time" style="font-size: 11px; margin: 0; color: #64748b;">
+                            <i class="fa-regular fa-clock"></i> <span th:text="${post.originalPost.createdAt}">Time Posted</span>
+                        </p>
+                    </div>
+                </div>
+                <div class="reshared-post-content" style="margin-top: 10px; font-size: 13px; color: #334155;">
+                    <p th:text="${post.originalPost.content}"></p>
+                </div>
+                <!-- Original Image Attachment if present -->
+                <div th:if="${post.originalPost.imagePath != null}" class="post-image-container" style="margin-top: 8px; border-radius: 6px; overflow: hidden; border: 1px solid #eeeeee;">
+                    <img th:src="${post.originalPost.imagePath}" class="post-image" alt="Original Attachment" style="width: 100%; max-height: 250px; object-fit: cover; display: block;">
+                </div>
+            </div>
+
+            <!-- Post Image Attachment -->
+            <div th:if="${post.imagePath != null}" class="post-image-container" style="margin-top: 12px; border-radius: 8px; overflow: hidden; border: 1px solid #eeeeee;">
+                <img th:src="${post.imagePath}" class="post-image" alt="Post Attachment" style="width: 100%; max-height: 450px; object-fit: cover; display: block;">
+            </div>
+
+            <div class="post-engagement-counters">
+                <span class="like-counter-span">
+                    <i class="fa-solid fa-thumbs-up"></i>
+                    <span th:id="'like-count-' + ${post.id}" th:text="${post.likeCount}">0</span> Likes
+                </span>
+                <span>
+                    <span th:text="${post.comments.size()}">0</span> Comments
+                </span>
+            </div>
+
+            <div class="post-interactions-bar">
+                <button class="interaction-trigger" th:onclick="'likePost(event, ' + ${post.id} + ')'">
+                    <i class="fa-regular fa-thumbs-up"></i> Like
+                </button>
+                <button class="interaction-trigger" th:onclick="'focusCommentInput(' + ${post.id} + ')'">
+                    <i class="fa-regular fa-comment"></i> Comment
+                </button>
+                <form th:action="@{'/posts/' + ${post.id} + '/reshare'}" method="post" class="reshare-form" style="display: inline-block;">
+                    <button type="submit" class="interaction-trigger reshare-btn" style="background: none; border: none; font-family: inherit; font-size: inherit; color: inherit; cursor: pointer;">
+                        <i class="fa-regular fa-share-from-square"></i> Reshare
+                    </button>
+                </form>
+            </div>
+
+            <div class="comments-section">
+
+                <div th:each="comment : ${post.comments}" class="individual-comment-row">
+                    <img th:src="${comment.authorProfilePic != null ? comment.authorProfilePic : '/images/default-avatar.png'}" class="avatar-sm" alt="Commenter">
+                    <div class="comment-bubble">
+                        <div class="comment-bubble-header">
+                            <h5 th:text="${comment.authorName}">Commenter Name</h5>
+                            <span class="comment-time" th:text="${comment.timeAgo}">Just now</span>
+                        </div>
+                        <p th:text="${comment.text}">Comment body text.</p>
+                    </div>
+                </div>
+
+                <div class="add-comment-input-row">
+                    <img th:src="${user.profilePicPath != null ? user.profilePicPath : '/images/default-avatar.png'}" class="avatar-sm" alt="Your Avatar">
+                    <form th:action="@{/posts/{id}/comment(id=${post.id})}" method="post" class="comment-input-form">
+                        <input th:id="'comment-input-' + ${post.id}" type="text" name="commentText" placeholder="Add a comment..." required>
+                        <button type="submit">
+                            <i class="fa-solid fa-paper-plane"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+    </main>
+</div>
+
+<script>
+    function likePost(event, postId) {
+        event.preventDefault();
+        const button = event.currentTarget;
+
+        fetch('/posts/' + postId + '/like', { method: 'POST' })
+        .then(response => response.text())
+        .then(newLikeCount => {
+            document.getElementById('like-count-' + postId).textContent = newLikeCount;
+            button.classList.add('liked-active');
+            button.querySelector('i').className = 'fa-solid fa-thumbs-up';
+        })
+        .catch(err => console.log('Error:', err));
+    }
+
+    function focusCommentInput(postId) {
+        const inputField = document.getElementById('comment-input-' + postId);
+        if (inputField) {
+            inputField.focus();
+        }
+    }
+
+    function previewPostImage(event) {
+        const file = event.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const previewImg = document.getElementById('post-image-preview');
+                const previewContainer = document.getElementById('post-image-preview-container');
+                previewImg.src = e.target.result;
+                previewContainer.style.display = 'block';
+            };
+            reader.readAsDataURL(file);
+        }
+    }
+
+    function removePostImagePreview() {
+        const fileInput = document.getElementById('postImageInput');
+        const previewContainer = document.getElementById('post-image-preview-container');
+        const previewImg = document.getElementById('post-image-preview');
+        
+        fileInput.value = ""; // Clear file choice
+        previewImg.src = "#";
+        previewContainer.style.display = 'none';
+    }
+
+    function togglePostMenu(event) {
+        event.stopPropagation();
+        const container = event.currentTarget.closest('.post-menu-container');
+        const dropdown = container.querySelector('.post-menu-dropdown');
+        const isHidden = dropdown.style.display === 'none';
+        
+        // Hide all other dropdowns
+        document.querySelectorAll('.post-menu-dropdown').forEach(d => d.style.display = 'none');
+        
+        if (isHidden) {
+            dropdown.style.display = 'block';
+        } else {
+            dropdown.style.display = 'none';
+        }
+    }
+
+    // Hide dropdowns when clicking outside
+    document.addEventListener('click', function() {
+        document.querySelectorAll('.post-menu-dropdown').forEach(d => d.style.display = 'none');
+    });
+
+</script>
+<script th:src="@{/js/main.js}"></script>
+
+</body>
+</html>

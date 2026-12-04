@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Network - ProConnect</title>
+    <link rel="stylesheet" th:href="@{/css/navbar&sidebar.css}">
+    <link rel="stylesheet" th:href="@{/css/network.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+<div th:replace="~{navbar&sidebar :: navbar}"></div>
+
+<div class="main-layout-container">
+    <div class="sidebar-column">
+        <div th:replace="~{navbar&sidebar :: left-sidebar}"></div>
+
+        <div class="navigation-card">
+            <a th:href="@{/home}" class="nav-item">
+                <i class="fa-solid fa-rss"></i> Feed
+            </a>
+            <a th:href="@{/network}" class="nav-item active">
+                <i class="fa-solid fa-users"></i> Connections
+            </a>
+        </div>
+    </div>
+
+    <main class="network-column">
+        <!-- Invitations/Pending Requests Section -->
+        <div th:if="${pendingRequests != null and !pendingRequests.empty}" class="invitations-section">
+            <h2 class="network-header">Invitations</h2>
+            <div class="invitations-list">
+                <div th:each="request : ${pendingRequests}" class="invitation-card">
+                    <div class="invitation-profile">
+                        <img src="/images/default-avatar.png" class="avatar-md-inv" alt="User Avatar">
+                        <div class="invitation-details">
+                            <h3 th:text="${request.sender.fname + ' ' + request.sender.lname}">Sender Name</h3>
+                            <p class="invitation-email" th:text="${request.sender.email}">sender@email.com</p>
+                        </div>
+                    </div>
+                    <div class="invitation-actions">
+                        <form th:action="@{'/network/accept/' + ${request.id}}" method="post" style="display: inline-block;">
+                            <button type="submit" class="btn-action btn-accept">
+                                <i class="fa-solid fa-check"></i> Accept
+                            </button>
+                        </form>
+                        <form th:action="@{'/network/decline/' + ${request.id}}" method="post" style="display: inline-block;">
+                            <button type="submit" class="btn-action btn-decline">
+                                <i class="fa-solid fa-xmark"></i> Decline
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <h2 class="network-header" th:style="${pendingRequests != null and !pendingRequests.empty} ? 'margin-top: 32px;' : ''">People You May Know</h2>
+
+        <div class="users-grid">
+            <div th:each="user : ${users}" class="user-card">
+                <div class="user-card-header">
+                    <img src="/images/default-avatar.png" class="avatar-lg" alt="User Avatar">
+                </div>
+                <div class="user-card-body">
+                    <h3 th:text="${user.getFname() + ' ' + user.getLname()}">User Name</h3>
+                    <p class="user-headline" th:text="${user.getEmail()}">user@email.com</p>
+                    <form th:action="@{'/network/request/' + ${user.id}}" method="post" style="width: 100%;">
+                        <button type="submit" class="btn-connect">
+                            <i class="fa-solid fa-user-plus"></i> Connect
+                        </button>
+                    </form>
+                </div>
+            </div>
+            <div th:if="${users.empty}" class="no-users-message">
+                <p>No more suggestions available right now.</p>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script th:src="@{/js/main.js}"></script>
+</body>
+</html>

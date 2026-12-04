@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- nav bar -->
+<nav th:fragment="navbar" class="top-navbar">
+    <div class="nav-container">
+        <div class="logo" onclick="window.location.href='/home'">
+            <div class="logo-icon">P</div>
+            <h2>ProConnect</h2>
+        </div>
+
+        <div class="search-bar" style="position: relative;">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" id="globalSearchInput" placeholder="Serch People By Name..." autocomplete="off">
+            <div id="search-suggestions-dropdown" class="search-suggestions-dropdown" style="display: none;"></div>
+        </div>
+
+        <div class="nav-links">
+            <a th:href="@{/home}" id="nav-home">
+                <i class="fa-solid fa-house"></i> Home
+            </a>
+            <a th:href="@{/network}" id="nav-network">
+                <i class="fa-solid fa-user-group"></i> Network
+            </a>
+            <a th:href="@{/profile}" id="nav-profile">
+                <i class="fa-solid fa-user"></i> Profile
+            </a>
+
+            <form th:action="@{/logout}" method="post" class="logout-form">
+                <button type="submit" class="logout-btn">
+                    <i class="fa-solid fa-arrow-right-from-bracket"></i> Logout
+                </button>
+            </form>
+
+            <script>
+                document.addEventListener("DOMContentLoaded", function() {
+                    const path = window.location.pathname;
+                    if (path.includes("/profile")) {
+                        document.getElementById("nav-profile").classList.add("active");
+                    } else if (path.includes("/network")) {
+                        document.getElementById("nav-network").classList.add("active");
+                    } else {
+                        document.getElementById("nav-home").classList.add("active");
+                    }
+                });
+            </script>
+        </div>
+    </div>
+</nav>
+
+
+<!-- side bar -->
+<aside th:fragment="left-sidebar" class="left-sidebar">
+    <div class="profile-card">
+        <div class="profile-header-bg"></div>
+
+        <div class="profile-img-container">
+            <img th:src="${user.profilePicPath != null ? user.profilePicPath : '/images/default-avatar.png'}"
+                 alt="User Profile" class="profile-img">
+        </div>
+
+        <h3 th:text="${user.fname + ' ' + user.lname}"></h3>
+        <p class="email" th:text="${user.email}"></p>
+        <p class="bio" th:text="${user.bio != null ? user.bio : 'Add a professional bio to stand out...'}"></p>
+
+        <hr>
+
+        <div class="stats-container">
+            <div class="stat-row">
+                <div class="stat-label">
+                    <i class="fa-solid fa-user-plus text-secondary"></i> Connections
+                </div>
+                <span class="stat-number" th:text="${user.friendCount}"></span>
+            </div>
+            <div class="stat-row">
+                <div class="stat-label">
+                    <i class="fa-solid fa-pen-nib text-secondary"></i> Posts
+                </div>
+                <span class="stat-number" th:text="${user.postCount}"></span>
+            </div>
+        </div>
+    </div>
+</aside>
+
+</body>
+</html>

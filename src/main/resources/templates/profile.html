@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile - ProConnect</title>
+    <link rel="stylesheet" th:href="@{/css/navbar&sidebar.css}">
+    <link rel="stylesheet" th:href="@{/css/profilePage.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+<div th:replace="~{navbar&sidebar :: navbar}"></div>
+
+<div class="main-layout-container">
+
+
+    <!-- Main Profile Column -->
+    <main class="profile-column">
+        <!-- Profile Banner & Basic Info Card -->
+        <div class="profile-details-card">
+            <div class="profile-banner-bg" th:style="${user.coverPicPath != null ? 'background-image: url(' + user.coverPicPath + '); background-size: cover; background-position: center;' : ''}"></div>
+            
+            <div class="profile-avatar-container">
+                <img th:src="${user.profilePicPath != null ? user.profilePicPath : '/images/default-avatar.png'}" alt="Profile Avatar" class="profile-main-avatar">
+            </div>
+
+            <!-- View Mode -->
+            <div id="profileViewSection" class="profile-info-section">
+                <div class="profile-header-actions">
+                    <h2 class="profile-user-name" th:text="${user.fname + ' ' + user.lname}"></h2>
+                    <button class="edit-profile-btn" onclick="toggleEditMode(true)">
+                        <i class="fa-solid fa-pen"></i> Edit Profile
+                    </button>
+                </div>
+                
+                <p class="profile-user-email">
+                    <i class="fa-regular fa-envelope"></i> <span th:text="${user.email}"></span>
+                </p>
+                
+                <p class="profile-user-bio" th:text="${user.bio != null ? user.bio : 'Add a professional bio to stand out...'}"></p>
+                
+                <div class="profile-meta-row">
+                    <span class="meta-item">
+                        <i class="fa-regular fa-calendar-days"></i> Joined <span th:text="${#dates.format(user.joinDate, 'MMMM yyyy')}">July 2026</span>
+                    </span>
+                </div>
+            </div>
+
+            <!-- Edit Mode Form (Hidden by default) -->
+            <form id="profileEditForm" class="profile-edit-section" th:action="@{/profile/update}" method="post" enctype="multipart/form-data" style="display: none;">
+                <h3>Edit Profile Details</h3>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="editFname">First Name</label>
+                        <input type="text" id="editFname" name="fname" th:value="${user.fname}" required placeholder="First Name">
+                    </div>
+                    <div class="form-group">
+                        <label for="editLname">Last Name</label>
+                        <input type="text" id="editLname" name="lname" th:value="${user.lname}" required placeholder="Last Name">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="profilePicInput">Profile Picture</label>
+                        <input type="file" id="profilePicInput" name="profilePic" accept="image/*">
+                    </div>
+                    <div class="form-group">
+                        <label for="coverPicInput">Cover Picture</label>
+                        <input type="file" id="coverPicInput" name="coverPic" accept="image/*">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="editBio">Professional Bio</label>
+                    <textarea id="editBio" name="bio" rows="3" placeholder="Share your experience, skills, or professional headline..." th:text="${user.bio}"></textarea>
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" class="btn-cancel" onclick="toggleEditMode(false)">Cancel</button>
+                    <button type="submit" class="btn-save">Save Changes</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Extra Details Card -->
+        <div class="profile-stats-card">
+            <h3>Professional Network Summary</h3>
+            <div class="stats-grid">
+                <div class="stat-box">
+                    <div class="stat-icon"><i class="fa-solid fa-users"></i></div>
+                    <div class="stat-value" th:text="${user.friendCount}">0</div>
+                    <div class="stat-label">Connections</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-icon"><i class="fa-solid fa-pen-nib"></i></div>
+                    <div class="stat-value" th:text="${user.postCount}">0</div>
+                    <div class="stat-label">Contributions (Posts)</div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script>
+    function toggleEditMode(showEdit) {
+        const viewSection = document.getElementById('profileViewSection');
+        const editForm = document.getElementById('profileEditForm');
+        
+        if (showEdit) {
+            viewSection.style.display = 'none';
+            editForm.style.display = 'block';
+        } else {
+            viewSection.style.display = 'block';
+            editForm.style.display = 'none';
+        }
+    }
+</script>
+
+</body>
+</html>
